@@ -1,0 +1,44 @@
+rule-providers:
+  openclash-ai:
+    type: http
+    behavior: classical
+    format: yaml
+    path: ./rule_provider/openclash-ai.yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OpenAI/OpenAI.yaml"
+    interval: 86400
+  openclash-streaming:
+    type: http
+    behavior: classical
+    format: yaml
+    path: ./rule_provider/openclash-streaming.yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/GlobalMedia/GlobalMedia.yaml"
+    interval: 86400
+  openclash-china-domain:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./rule_provider/openclash-china-domain.yaml
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.yaml"
+    interval: 86400
+
+rules:
+  - DOMAIN-SUFFIX,openai.com,AI
+  - DOMAIN-SUFFIX,chatgpt.com,AI
+  - DOMAIN-SUFFIX,oaistatic.com,AI
+  - DOMAIN-SUFFIX,oaiusercontent.com,AI
+  - DOMAIN-SUFFIX,anthropic.com,AI
+  - DOMAIN-SUFFIX,claude.ai,AI
+  - DOMAIN-SUFFIX,perplexity.ai,AI
+  - DOMAIN-SUFFIX,gemini.google.com,AI
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,AI
+  - RULE-SET,openclash-ai,AI
+  - RULE-SET,openclash-streaming,Streaming
+  - GEOSITE,netflix,Streaming
+  - GEOSITE,disney,Streaming
+  - GEOSITE,youtube,Streaming
+  - GEOSITE,bilibili,DIRECT
+  - GEOSITE,cn,DIRECT
+  - RULE-SET,openclash-china-domain,DIRECT
+  - GEOIP,private,DIRECT,no-resolve
+  - GEOIP,cn,DIRECT,no-resolve
+
