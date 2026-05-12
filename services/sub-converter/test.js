@@ -14,12 +14,15 @@ const vmess = `vmess://${Buffer.from(JSON.stringify({
   path: '/ws'
 })).toString('base64')}`;
 const trojan = 'trojan://secret@trojan.example.com:443?sni=trojan.example.com#Example-Trojan';
+const plainSs = 'ss://aes-256-gcm:plain-pass@plain.example.com:8388#Plain-SS';
 
-const proxies = parseSubscription([ss, vmess, trojan].join('\n'));
-assert.equal(proxies.length, 3);
+const proxies = parseSubscription([ss, vmess, trojan, plainSs].join('\n'));
+assert.equal(proxies.length, 4);
 assert.equal(proxies[0].type, 'ss');
 assert.equal(proxies[1].type, 'vmess');
 assert.equal(proxies[2].type, 'trojan');
+assert.equal(proxies[3].server, 'plain.example.com');
+assert.equal(proxies[3].password, 'plain-pass');
 
 const yaml = buildClashConfig(proxies);
 assert.match(yaml, /proxy-groups:/);
@@ -27,4 +30,3 @@ assert.match(yaml, /DOMAIN-SUFFIX,openai.com,AI/);
 assert.match(yaml, /GEOSITE,cn,DIRECT/);
 
 console.log('sub-converter tests passed');
-

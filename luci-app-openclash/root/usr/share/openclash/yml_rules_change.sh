@@ -122,6 +122,8 @@ yml_other_set()
             (Value['proxy-groups']&.map { |x| x['name'] } || []) +
             (Value['proxies']&.map { |x| x['name'] } || []) +
             (Value['sub-rules']&.keys || []) +
+            (CUSTOM_RULE.is_a?(Hash) ? CUSTOM_RULE['proxy-groups'].to_a.map { |x| x['name'] }.compact || [] : []) +
+            (CUSTOM_RULE_2.is_a?(Hash) ? CUSTOM_RULE_2['proxy-groups'].to_a.map { |x| x['name'] }.compact || [] : []) +
             (CUSTOM_RULE.is_a?(Hash) ? CUSTOM_RULE['sub-rules']&.keys || [] : []) +
             (CUSTOM_RULE_2.is_a?(Hash) ? CUSTOM_RULE_2['sub-rules']&.keys || [] : [])).uniq;
          rescue Exception => e
@@ -150,14 +152,32 @@ yml_other_set()
                            []
                      end;
 
-                     rule_providers_array = case custom_data.class.to_s
-                        when 'Hash'
-                           custom_data['rule-providers'].to_a if custom_data['rule-providers'].class.to_s == 'Hash'
-                        else
-                           []
-                     end;
+                      rule_providers_array = case custom_data.class.to_s
+                         when 'Hash'
+                            custom_data['rule-providers'].to_a if custom_data['rule-providers'].class.to_s == 'Hash'
+                         else
+                            []
+                      end;
 
-                     next unless rules_array;
+                      proxy_groups_array = case custom_data.class.to_s
+                         when 'Hash'
+                            custom_data['proxy-groups'].to_a if custom_data['proxy-groups'].class.to_s == 'Array'
+                         else
+                            []
+                      end;
+
+                      if proxy_groups_array and not proxy_groups_array.empty? then
+                         Value['proxy-groups'] ||= [];
+                         existing_group_names = Value['proxy-groups'].map { |group| group['name'] };
+                         proxy_groups_array.each{|group|
+                            if group.is_a?(Hash) and group['name'] and not existing_group_names.include?(group['name']) then
+                               Value['proxy-groups'] << group;
+                               existing_group_names << group['name'];
+                            end;
+                         };
+                      end;
+
+                      next unless rules_array;
 
                      ipv4_regex = /^(\d{1,3}\.){3}\d{1,3}$/;
                      ipv6_regex = /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]+|::(ffff(:0{1,4})?:)?((25[0-5]|(2[0-4]|1?[0-9])?[0-9])\.){3}(25[0-5]|(2[0-4]|1?[0-9])?[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1?[0-9])?[0-9])\.){3}(25[0-5]|(2[0-4]|1?[0-9])?[0-9]))$/;

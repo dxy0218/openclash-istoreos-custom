@@ -51,6 +51,7 @@ config openclash 'config'
 	option delay_start '0'
 	option router_self_proxy '1'
 	option release_branch 'master'
+	option meta_core_source 'official'
 	option smart_enable '0'
 	option dashboard_type 'Official'
 	option yacd_type 'Meta'
@@ -293,4 +294,3 @@ config config_overwrite
 	option update_hour 'off'
 	option type 'http'
 	option order '1'
-

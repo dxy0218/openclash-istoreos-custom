@@ -40,11 +40,29 @@ SMART_ENABLE=$(uci_get_config "smart_enable" || echo 0)
 small_flash_memory=$(uci_get_config "small_flash_memory")
 CPU_MODEL=$(uci_get_config "core_version")
 RELEASE_BRANCH=$(uci_get_config "release_branch" || echo "master")
+META_CORE_SOURCE=$(uci_get_config "meta_core_source" || echo "openclash")
+DOWNLOAD_KIND="openclash-tar"
 
+if [ "$CORE_TYPE" = "Meta" ] && { [ "$META_CORE_SOURCE" = "official" ] || [ "$RELEASE_BRANCH" = "latest" ] || [ "$RELEASE_BRANCH" = "mihomo" ]; }; then
+   MIHOMO_INFO=$(/usr/share/openclash/openclash_mihomo_release.sh "$CPU_MODEL" 2>/dev/null)
+   CORE_LV=$(echo "$MIHOMO_INFO" | awk -F= '/^version=/{print $2; exit}')
+   MIHOMO_DOWNLOAD_URL=$(echo "$MIHOMO_INFO" | awk -F= '/^url=/{print $2; exit}')
+   MIHOMO_ARCH=$(echo "$MIHOMO_INFO" | awk -F= '/^arch=/{print $2; exit}')
+   if [ -z "$CORE_LV" ] || [ -z "$MIHOMO_DOWNLOAD_URL" ]; then
+      LOG_ERROR "Meta Core Official Release Check Failed, Please Check Network or Core Platform"
+      SLOG_CLEAN
+      del_lock
+      exit 0
+   fi
+   echo "$CORE_LV" >/tmp/clash_last_version
+   DOWNLOAD_KIND="mihomo-gzip"
+   { [ "$CPU_MODEL" = "0" ] || [ -z "$CPU_MODEL" ]; } && CPU_MODEL="$MIHOMO_ARCH"
+else
 if [ "$github_address_mod" != "0" ]; then
    /usr/share/openclash/clash_version.sh "$github_address_mod" 2>/dev/null
 else
    /usr/share/openclash/clash_version.sh 2>/dev/null
+fi
 fi
 if [ ! -f "/tmp/clash_last_version" ]; then
    LOG_ERROR "【"$CORE_TYPE"】Core Version Check Error, Please Try Again Later..."
@@ -79,7 +97,9 @@ fi
 if [ "$CORE_CV" != "$CORE_LV" ] || [ -z "$CORE_CV" ]; then
    if [ "$CPU_MODEL" != 0 ]; then
       LOG_TIP "【$CORE_TYPE】Core Downloading, Please Try to Download and Upload Manually If Fails"
-      if [ "$github_address_mod" != "0" ]; then
+      if [ "$DOWNLOAD_KIND" = "mihomo-gzip" ]; then
+         DOWNLOAD_URL="$MIHOMO_DOWNLOAD_URL"
+      elif [ "$github_address_mod" != "0" ]; then
          if [ "$github_address_mod" == "https://cdn.jsdelivr.net/" ] || [ "$github_address_mod" == "https://fastly.jsdelivr.net/" ] || [ "$github_address_mod" == "https://testingcf.jsdelivr.net/" ]; then
             DOWNLOAD_URL="${github_address_mod}gh/vernesong/OpenClash@core/${CORE_URL_PATH}/clash-${CPU_MODEL}.tar.gz"
          else
@@ -107,8 +127,12 @@ if [ "$CORE_CV" != "$CORE_LV" ] || [ -z "$CORE_CV" ]; then
                LOG_TIP "【"$CORE_TYPE"】Core Download Successful, Start Update..."
                extract_success=true
                [ -s "$DOWNLOAD_FILE" ] && {
-                  tar zxvfo "$DOWNLOAD_FILE" -C /tmp >/dev/null 2>&1 || extract_success=false
-                  mv /tmp/clash "$TMP_FILE" >/dev/null 2>&1 || extract_success=false
+                  if [ "$DOWNLOAD_KIND" = "mihomo-gzip" ]; then
+                     gzip -dc "$DOWNLOAD_FILE" > "$TMP_FILE" 2>/dev/null || extract_success=false
+                  else
+                     tar zxvfo "$DOWNLOAD_FILE" -C /tmp >/dev/null 2>&1 || extract_success=false
+                     mv /tmp/clash "$TMP_FILE" >/dev/null 2>&1 || extract_success=false
+                  fi
                   rm -rf "$DOWNLOAD_FILE" >/dev/null 2>&1
                   chmod 4755 "$TMP_FILE" >/dev/null 2>&1 || extract_success=false
                   "$TMP_FILE" -v >/dev/null 2>&1 || extract_success=false

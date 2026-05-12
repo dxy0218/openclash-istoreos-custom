@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node test.js"
+    "test": "node test.js",
+    "verify": "node ../../scripts/verify.mjs"
   },
   "engines": {
     "node": ">=18"
   }
 }
-

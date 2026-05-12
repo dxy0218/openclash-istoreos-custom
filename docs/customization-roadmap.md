@@ -10,6 +10,9 @@ capabilities in layers so each part can be tested independently.
   streaming services.
 - Add a hardware profile probe script for iStoreOS/OpenWrt derivatives.
 - Register a local conversion template in `res/sub_ini.list`.
+- Support official latest Mihomo/Meta kernel downloads from
+  `MetaCubeX/mihomo` releases, with OpenClash's bundled core source still
+  available by setting `meta_core_source` to `openclash`.
 
 ## Protocol targets
 
@@ -28,8 +31,8 @@ Subscription input:
 Proxy output:
 
 - Clash/Mihomo compatible YAML
-- `proxy-groups` built around `PROXY`, `AI`, `Streaming`, `Fallback`, and
-  regional selectors
+- `proxy-groups` built around `PROXY`, `AI`, `Telegram`, `Streaming`,
+  `UU-ACCEL`, `Fallback`, and regional selectors
 - `rule-providers` for AI, mainland China domains, private/LAN, and streaming
   buckets
 
@@ -45,4 +48,3 @@ The package should work across common soft-router platforms:
 
 The first script only reports the recommended profile. Later phases can wire it
 into the LuCI update flow and core download selector.
-

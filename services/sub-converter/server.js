@@ -11,6 +11,20 @@ const RULES = [
   'DOMAIN-SUFFIX,claude.ai,AI',
   'DOMAIN-SUFFIX,perplexity.ai,AI',
   'DOMAIN-SUFFIX,gemini.google.com,AI',
+  'DOMAIN-SUFFIX,t.me,Telegram',
+  'DOMAIN-SUFFIX,telegram.org,Telegram',
+  'DOMAIN-SUFFIX,telegram.me,Telegram',
+  'DOMAIN-SUFFIX,tdesktop.com,Telegram',
+  'IP-CIDR,91.108.0.0/16,Telegram,no-resolve',
+  'IP-CIDR,149.154.160.0/20,Telegram,no-resolve',
+  'IP-CIDR6,2001:67c:4e8::/48,Telegram,no-resolve',
+  'IP-CIDR6,2001:b28:f23d::/48,Telegram,no-resolve',
+  'PROCESS-NAME,UUBooster,UU-ACCEL',
+  'PROCESS-NAME,uugamebooster,UU-ACCEL',
+  'PROCESS-NAME,uuplugin,UU-ACCEL',
+  'DOMAIN-SUFFIX,uu.163.com,UU-ACCEL',
+  'DOMAIN-SUFFIX,uu.163yun.com,UU-ACCEL',
+  'DOMAIN-SUFFIX,uugame.163.com,UU-ACCEL',
   'GEOSITE,netflix,Streaming',
   'GEOSITE,disney,Streaming',
   'GEOSITE,youtube,Streaming',
@@ -28,7 +42,13 @@ export function decodeBase64Url(value) {
 }
 
 function safeName(name, fallback) {
-  const cleaned = decodeURIComponent(name || '').trim();
+  let cleaned = name || '';
+  try {
+    cleaned = decodeURIComponent(cleaned);
+  } catch {
+    cleaned = String(cleaned);
+  }
+  cleaned = cleaned.trim();
   return cleaned || fallback;
 }
 
@@ -45,12 +65,21 @@ function parseQueryHash(url) {
 
 function parseSip002(line, index) {
   const url = new URL(line);
-  const decoded = line.includes('@')
-    ? url.username
-    : decodeBase64Url(url.host + url.pathname.replace('/', ''));
-  const [method, passwordAndHost] = decoded.split(':');
-  const [password, hostPort] = (passwordAndHost || '').split('@');
-  const [server, port] = (hostPort || `${url.hostname}:${url.port}`).split(':');
+  let method;
+  let password;
+  let server = url.hostname;
+  let port = url.port;
+
+  if (line.includes('@')) {
+    method = decodeURIComponent(url.username);
+    password = decodeURIComponent(url.password);
+  } else {
+    const decoded = decodeBase64Url(url.host + url.pathname.replace('/', ''));
+    const [methodPassword, hostPort] = decoded.split('@');
+    [method, password] = (methodPassword || '').split(':');
+    [server, port] = (hostPort || `${url.hostname}:${url.port}`).split(':');
+  }
+
   return {
     name: safeName(url.hash.slice(1), `SS ${index}`),
     type: 'ss',
@@ -122,9 +151,24 @@ function parseUrlProxy(line, index) {
   if (protocol === 'anytls') base.password = decodeURIComponent(url.username);
 
   if (query.sni) base.sni = query.sni;
+  if (query.sni) base.servername = query.sni;
+  if (query.alpn) base.alpn = query.alpn.split(',');
+  if (query.obfs) base.obfs = query.obfs;
+  if (query['obfs-password']) base['obfs-password'] = query['obfs-password'];
+  if (query.peer) base.sni = query.peer;
+  if (query.network) base.network = query.network;
+  if (query.type) base.network = query.type;
+  if (query.path && (base.network === 'ws' || query.type === 'ws')) {
+    base['ws-opts'] = { path: query.path, headers: query.host ? { Host: query.host } : undefined };
+  }
+  if (query.serviceName && (base.network === 'grpc' || query.type === 'grpc')) {
+    base['grpc-opts'] = { 'grpc-service-name': query.serviceName };
+  }
   if (query.security === 'tls' || query.tls === '1') base.tls = true;
   if (query.flow) base.flow = query.flow;
-  if (query['skip-cert-verify'] === 'true') base['skip-cert-verify'] = true;
+  if (query['skip-cert-verify'] === 'true' || query.allowInsecure === '1' || query.insecure === '1') {
+    base['skip-cert-verify'] = true;
+  }
   return base;
 }
 
@@ -173,7 +217,9 @@ export function buildClashConfig(proxies) {
   const groups = [
     { name: 'PROXY', type: 'select', proxies: selectable },
     { name: 'AI', type: 'select', proxies: ['PROXY', 'Fallback', ...proxyNames, 'DIRECT'] },
+    { name: 'Telegram', type: 'select', proxies: ['PROXY', 'Fallback', ...proxyNames, 'DIRECT'] },
     { name: 'Streaming', type: 'select', proxies: ['PROXY', 'Fallback', ...proxyNames, 'DIRECT'] },
+    { name: 'UU-ACCEL', type: 'select', proxies: ['DIRECT', 'Mainland', 'PROXY'] },
     { name: 'Fallback', type: 'fallback', proxies: proxyNames, url: 'http://www.gstatic.com/generate_204', interval: 300 },
     { name: 'Mainland', type: 'select', proxies: ['DIRECT', 'PROXY'] },
     { name: 'Final', type: 'select', proxies: ['PROXY', 'DIRECT'] }
@@ -248,4 +294,3 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`openclash-sub-converter listening on :${PORT}`);
   });
 }
-
