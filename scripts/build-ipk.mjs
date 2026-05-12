@@ -206,7 +206,7 @@ function writeControl() {
 function arMember(name, content) {
   const data = Buffer.from(content);
   const header = Buffer.alloc(60, ' ');
-  header.write(name.endsWith('/') ? name : `${name}/`, 0, 'ascii');
+  header.write(name, 0, 'ascii');
   header.write(String(Math.floor(Date.now() / 1000)), 16, 'ascii');
   header.write('0', 28, 'ascii');
   header.write('0', 34, 'ascii');
