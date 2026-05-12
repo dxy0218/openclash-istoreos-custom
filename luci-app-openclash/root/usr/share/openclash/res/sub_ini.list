@@ -38,4 +38,4 @@ Aethersailor 规则 标准版 Custom_Clash,Custom_Clash.ini,https://raw.githubus
 Aethersailor 规则 轻量版 Custom_Clash_Lite,Custom_Clash_Lite.ini,https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/refs/heads/main/cfg/Custom_Clash_Lite.ini
 Aethersailor 规则 极简版(GFW) Custom_Clash_GFW,Custom_Clash_GFW.ini,https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/refs/heads/main/cfg/Custom_Clash_GFW.ini
 Aethersailor 规则 重度分流版 Custom_Clash_Full,Custom_Clash_Full.ini,https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/refs/heads/main/cfg/Custom_Clash_Full.ini
-OpenClash Plus Enhanced Routing,openclash_plus.ini,https://raw.githubusercontent.com/REPLACE_WITH_YOUR_GITHUB_PROJECT/main/luci-app-openclash/root/usr/share/openclash/res/openclash_plus.ini
+OpenClash Plus Enhanced Routing,openclash_plus.ini,https://raw.githubusercontent.com/dxy0218/openclash-istoreos-custom/main/luci-app-openclash/root/usr/share/openclash/res/openclash_plus.ini
